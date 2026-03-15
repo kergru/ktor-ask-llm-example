@@ -1,0 +1,30 @@
+{
+  "realm": "demo",
+  "enabled": true,
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "pwd"
+        }
+      ],
+      "email": "testuser@example.com"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ktor-client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "redirectUris": ["http://localhost:8080/callback"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8080/login"
+      },
+      "publicClient": false,
+      "secret": "ktor-secret"
+    }
+  ]
+}

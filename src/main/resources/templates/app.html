@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask OpenAI</title>
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    />
+    <style>
+        main {
+            max-width: 960px;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+
+        textarea {
+            min-height: 12rem;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        }
+
+        .page-header,
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-header {
+            align-items: flex-start;
+        }
+
+        .composer {
+            padding: 1.25rem;
+            border: 1px solid var(--muted-border-color);
+            border-radius: var(--pico-border-radius);
+            background: var(--card-background-color);
+        }
+
+        .answers {
+            margin-top: 2rem;
+        }
+
+        .answers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .answer-card + .answer-card {
+            margin-top: 1rem;
+        }
+
+        .answer-card p {
+            white-space: pre-wrap;
+            margin-bottom: 0;
+        }
+
+        .model-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+
+        .empty-state {
+            margin-top: 2rem;
+            padding: 1rem 1.25rem;
+            border: 1px dashed var(--muted-border-color);
+            border-radius: var(--pico-border-radius);
+            color: var(--muted-color);
+        }
+
+        .submit-status {
+            color: var(--muted-color);
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <h1>Ask OpenAI</h1>
+            </div>
+            <a href="/logout" class="secondary">Logout</a>
+        </header>
+
+        <form action="/ask" method="post" class="composer" id="ask-form">
+            <textarea
+                id="prompt"
+                name="prompt"
+                placeholder="Describe the problem or ask your question..."
+                rows="8"
+                th:text="${prompt}"
+            ></textarea>
+            <div class="form-actions">
+                <button type="submit" id="submit-button">Send prompt</button>
+            </div>
+        </form>
+
+        <section class="answers" th:if="${answers != null and !#lists.isEmpty(answers)}">
+            <div class="answers-header">
+                <h2>Answers</h2>
+                <small th:text="${#lists.size(answers)} + ' model responses'"></small>
+            </div>
+            <article class="answer-card" th:each="answer : ${answers}">
+                <header>
+                    <span class="model-badge" th:text="${answer.model}"></span>
+                </header>
+                <p th:text="${answer.answer}"></p>
+            </article>
+        </section>
+
+        <section class="empty-state" th:if="${answers == null or #lists.isEmpty(answers)}">
+        </section>
+    </main>
+    <script>
+        const form = document.getElementById("ask-form");
+        const button = document.getElementById("submit-button");
+        const status = document.getElementById("submit-status");
+
+        form.addEventListener("submit", () => {
+            button.setAttribute("aria-busy", "true");
+            button.disabled = true;
+            status.textContent = "Request in progress...";
+        });
+    </script>
+</body>
+</html>
